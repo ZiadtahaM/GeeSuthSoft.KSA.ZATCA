@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeeSuthSoft.KSA.ZATCA</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>GeeSuthSoft.KSA.ZATCA</h1>
+<p class="desc">An Unofficial Repo, This Repo will be have a tools to help programmers to new re</p>
+<div class="forknote">This is a fork of <a href="https://github.com/GeeSuth/GeeSuthSoft.KSA.ZATCA">GeeSuth/GeeSuthSoft.KSA.ZATCA</a>, kept for reference and contributions. It is not an original project.</div>
+<article><h1>GeeSuthSoft.KSA.ZATCA</h1>
+<h2>Overview</h2>
+<p>GeeSuthSoft.KSA.ZATCA is a .NET library that helps developers integrate with ZATCA (Zakat, Tax and Customs Authority) requirements in Saudi Arabia. This library provides tools and utilities for e-invoicing compliance.</p>
+<h2>Features</h2>
+<ul>
+<li>Generate CSR (Certificate Signing Request) for ZATCA compliance</li>
+<li>Handle ZATCA onboarding process</li>
+<li>Generate Compliance certificate and secret (CCSID)</li>
+<li>Generate Production certificate and secret (PCSID)</li>
+<li>Share and validate e-invoices with ZATCA</li>
+<li>Support Production and Non-Production , Simulation environments</li>
+<li>Built for .NET 7+</li>
+<li>Cross-platform QR image generation (managed PNG, works on Linux/Docker)</li>
+</ul>
+<blockquote>
+<p><strong>QR images:</strong> QR images are generated with managed code (PNG) and work on Linux/Docker;<br>
+center-image (<code class="notranslate">QrCodeOption.CenterImage</code>) and <code class="notranslate">Qr.GetImage</code> remain Windows-only.</p>
+</blockquote>
+<h2>Installation</h2>
+<p>Install via NuGet Package Manager:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">dotnet add package GeeSuthSoft.KSA.ZATCA</pre></div>
+<h2>Configuration</h2>
+<p>Add the ZATCA service to your dependency injection container in <code class="notranslate">Program.cs</code> or <code class="notranslate">Startup.cs</code>:</p>
+<div class="highlight highlight-source-cs"><pre class="notranslate"><span class="pl-k">using</span> <span class="pl-s1">GeeSuthSoft</span><span class="pl-kos">.</span><span class="pl-s1">KSA</span><span class="pl-kos">.</span><span class="pl-s1">ZATCA</span><span class="pl-kos">.</span><span class="pl-s1">Extensions</span><span class="pl-kos">;</span>
+
+
+<span class="pl-s1">services</span><span class="pl-kos">.</span><span class="pl-en">AddZatca</span><span class="pl-kos">(</span>options <span class="pl-c1">=&gt;</span>
+            <span class="pl-kos">{</span>
+                <span class="pl-s1">options</span><span class="pl-kos">.</span><span class="pl-s1">Environment</span> <span class="pl-c1">=</span> <span class="pl-s1">EnvironmentType</span><span class="pl-kos">.</span><span class="pl-s1">NonProduction</span><span class="pl-kos">;</span>
+                <span class="pl-s1">options</span><span class="pl-kos">.</span><span class="pl-s1">LogRequestAndResponse</span> <span class="pl-c1">=</span> <span class="pl-c1">true</span><span class="pl-kos">;</span>
+            <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<h2>Usage</h2>
+<h3>OnBoarding Service</h3>
+<div class="highlight highlight-source-cs"><pre class="notranslate"><span class="pl-k">using</span> <span class="pl-s1">GeeSuthSoft</span><span class="pl-kos">.</span><span class="pl-s1">KSA</span><span class="pl-kos">.</span><span class="pl-s1">ZATCA</span><span class="pl-kos">.</span><span class="pl-s1">Services</span><span class="pl-kos">;</span>
+<span class="pl-k">using</span> <span class="pl-s1">GeeSuthSoft</span><span class="pl-kos">.</span><span class="pl-s1">KSA</span><span class="pl-kos">.</span><span class="pl-s1">ZATCA</span><span class="pl-kos">.</span><span class="pl-s1">Dto</span><span class="pl-kos">;</span>
+
+<span class="pl-c">// Example: Generate CSR (Certificate Signing Request)</span>
+<span class="pl-k">var</span> <span class="pl-s1">onboardingService</span> <span class="pl-c1">=</span> <span class="pl-s1">serviceProvider</span><span class="pl-kos">.</span><span class="pl-smi">GetRequiredService</span><span class="pl-c1">&lt;</span><span class="pl-smi">IZatcaOnboardingService</span><span class="pl-c1">&gt;</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">csrDto</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-smi">CsrGenerationDto</span> <span class="pl-kos">{</span>
+    <span class="pl-s1">CommonName</span> <span class="pl-c1">=</span> <span class="pl-s">"TST-886431145-399999999900003"</span><span class="pl-kos">,</span>
+    <span class="pl-s1">SerialNumber</span> <span class="pl-c1">=</span> <span class="pl-s">"1-TST|2-TST|3-ed22f1d8-e6a2-1118-9b58-d9a8f11e445f"</span><span class="pl-kos">,</span>
+    <span class="pl-s1">OrganizationIdentifier</span> <span class="pl-c1">=</span> <span class="pl-s">"399999999900003"</span><span class="pl-kos">,</span>
+    <span class="pl-s1">OrganizationUnitName</span> <span class="pl-c1">=</span> <span class="pl-s">"Riyadh Branch"</span><span class="pl-kos">,</span>
+    <span class="pl-s1">OrganizationName</span> <span class="pl-c1">=</span> <span class="pl-s">"Maximum Speed Tech Supply LTD"</span><span class="pl-kos">,</span>
+    <span class="pl-s1">CountryName</span> <span class="pl-c1">=</span> <span class="pl-s">"SA"</span><span class="pl-kos">,</span>
+    <span class="pl-s1">InvoiceType</span> <span class="pl-c1">=</span> <span class="pl-s">"1100"</span><span class="pl-kos">,</span>
+    <span class="pl-s1">LocationAddress</span> <span class="pl-c1">=</span> <span class="pl-s">"RRRD2929"</span><span class="pl-kos">,</span>
+    <span class="pl-s1">IndustryBusinessCategory</span> <span class="pl-c1">=</span> <span class="pl-s">"Supply activities"</span>
+<span class="pl-kos">}</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">csrResult</span> <span class="pl-c1">=</span> <span class="pl-s1">onboardingService</span><span class="pl-kos">.</span><span class="pl-en">GenerateCsr</span><span class="pl-kos">(</span><span class="pl-s1">csrDto</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+
+<span class="pl-c">// Example: Get CSID (Compliance certificate and secret)</span>
+<span class="pl-k">var</span> <span class="pl-s1">csidResult</span> <span class="pl-c1">=</span> <span class="pl-k">await</span> <span class="pl-s1">onboardingService</span><span class="pl-kos">.</span><span class="pl-en">GetCSIDAsync</span><span class="pl-kos">(</span><span class="pl-s1">csrResult</span><span class="pl-kos">.</span><span class="pl-s1">Csr</span><span class="pl-kos">,</span> <span class="pl-s">"12345"</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+
+<span class="pl-c">// Example: Get PCSID (Production certificate and secret)</span>
+<span class="pl-k">var</span> <span class="pl-s1">pcsidRequest</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-smi">PCSIDRequestDto</span> <span class="pl-kos">{</span>
+    <span class="pl-s1">CsidComplianceRequestId</span> <span class="pl-c1">=</span> <span class="pl-s1">csidResult</span><span class="pl-kos">.</span><span class="pl-s1">RequestID</span><span class="pl-kos">,</span>
+    <span class="pl-s1">CsidBinarySecurityToken</span> <span class="pl-c1">=</span> <span class="pl-s1">csidResult</span><span class="pl-kos">.</span><span class="pl-s1">BinarySecurityToken</span><span class="pl-kos">,</span>
+    <span class="pl-s1">CsidSecret</span> <span class="pl-c1">=</span> <span class="pl-s1">csidResult</span><span class="pl-kos">.</span><span class="pl-s1">Secret</span>
+<span class="pl-kos">}</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">pcsidResult</span> <span class="pl-c1">=</span> <span class="pl-k">await</span> <span class="pl-s1">onboardingService</span><span class="pl-kos">.</span><span class="pl-en">GetPCSIDAsync</span><span class="pl-kos">(</span><span class="pl-s1">pcsidRequest</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<h3>Signing Service</h3>
+<div class="highlight highlight-source-cs"><pre class="notranslate"><span class="pl-k">using</span> <span class="pl-s1">GeeSuthSoft</span><span class="pl-kos">.</span><span class="pl-s1">KSA</span><span class="pl-kos">.</span><span class="pl-s1">ZATCA</span><span class="pl-kos">.</span><span class="pl-s1">Services</span><span class="pl-kos">;</span>
+<span class="pl-k">using</span> <span class="pl-s1">GeeSuthSoft</span><span class="pl-kos">.</span><span class="pl-s1">KSA</span><span class="pl-kos">.</span><span class="pl-s1">ZATCA</span><span class="pl-kos">.</span><span class="pl-s1">Dto</span><span class="pl-kos">;</span>
+
+<span class="pl-k">var</span> <span class="pl-s1">signService</span> <span class="pl-c1">=</span> <span class="pl-s1">serviceProvider</span><span class="pl-kos">.</span><span class="pl-smi">GetRequiredService</span><span class="pl-c1">&lt;</span><span class="pl-smi">IZatcaSignInvoiceService</span><span class="pl-c1">&gt;</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">invoice</span> <span class="pl-c1">=</span> <span class="pl-c">/* construct Invoice object (see below) */</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">signRequest</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-smi">SignedInvoiceRequestDto</span> <span class="pl-kos">{</span>
+    <span class="pl-s1">Invoice</span> <span class="pl-c1">=</span> <span class="pl-s1">invoice</span><span class="pl-kos">,</span>
+    <span class="pl-s1">BinaryToken</span> <span class="pl-c1">=</span> <span class="pl-s1">pcsidResult</span><span class="pl-kos">.</span><span class="pl-s1">BinarySecurityToken</span><span class="pl-kos">,</span> <span class="pl-c">// from onboarding</span>
+    <span class="pl-s1">Secret</span> <span class="pl-c1">=</span> <span class="pl-s1">csrResult</span><span class="pl-kos">.</span><span class="pl-s1">PrivateKey</span> <span class="pl-c">// from CSR generation</span>
+<span class="pl-kos">}</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">signedInvoice</span> <span class="pl-c1">=</span> <span class="pl-s1">signService</span><span class="pl-kos">.</span><span class="pl-en">GetSignedInvoice</span><span class="pl-kos">(</span><span class="pl-s1">signRequest</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<h3>Compliance Check</h3>
+<div class="highlight highlight-source-cs"><pre class="notranslate"><span class="pl-k">using</span> <span class="pl-s1">GeeSuthSoft</span><span class="pl-kos">.</span><span class="pl-s1">KSA</span><span class="pl-kos">.</span><span class="pl-s1">ZATCA</span><span class="pl-kos">.</span><span class="pl-s1">Services</span><span class="pl-kos">;</span>
+<span class="pl-k">using</span> <span class="pl-s1">GeeSuthSoft</span><span class="pl-kos">.</span><span class="pl-s1">KSA</span><span class="pl-kos">.</span><span class="pl-s1">ZATCA</span><span class="pl-kos">.</span><span class="pl-s1">Dto</span><span class="pl-kos">;</span>
+
+<span class="pl-k">var</span> <span class="pl-s1">invoiceService</span> <span class="pl-c1">=</span> <span class="pl-s1">serviceProvider</span><span class="pl-kos">.</span><span class="pl-smi">GetRequiredService</span><span class="pl-c1">&lt;</span><span class="pl-smi">IZatcaInvoiceService</span><span class="pl-c1">&gt;</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">complianceResult</span> <span class="pl-c1">=</span> <span class="pl-k">await</span> <span class="pl-s1">invoiceService</span><span class="pl-kos">.</span><span class="pl-en">ComplianceCheck</span><span class="pl-kos">(</span>
+    <span class="pl-s1">ccsidBinaryToken</span><span class="pl-c1">:</span> <span class="pl-s1">csidResult</span><span class="pl-kos">.</span><span class="pl-s1">BinarySecurityToken</span><span class="pl-kos">,</span>
+    <span class="pl-s1">ccsidSecret</span><span class="pl-c1">:</span> <span class="pl-s1">csidResult</span><span class="pl-kos">.</span><span class="pl-s1">Secret</span><span class="pl-kos">,</span>
+    <span class="pl-s1">requestApi</span><span class="pl-c1">:</span> <span class="pl-s1">signedInvoice</span><span class="pl-kos">.</span><span class="pl-s1">RequestApi</span> <span class="pl-c">// from signing</span>
+<span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<h3>Sharing Service</h3>
+<div class="highlight highlight-source-cs"><pre class="notranslate"><span class="pl-k">using</span> <span class="pl-s1">GeeSuthSoft</span><span class="pl-kos">.</span><span class="pl-s1">KSA</span><span class="pl-kos">.</span><span class="pl-s1">ZATCA</span><span class="pl-kos">.</span><span class="pl-s1">Services</span><span class="pl-kos">;</span>
+<span class="pl-k">using</span> <span class="pl-s1">GeeSuthSoft</span><span class="pl-kos">.</span><span class="pl-s1">KSA</span><span class="pl-kos">.</span><span class="pl-s1">ZATCA</span><span class="pl-kos">.</span><span class="pl-s1">Dto</span><span class="pl-kos">;</span>
+
+<span class="pl-k">var</span> <span class="pl-s1">shareService</span> <span class="pl-c1">=</span> <span class="pl-s1">serviceProvider</span><span class="pl-kos">.</span><span class="pl-smi">GetRequiredService</span><span class="pl-c1">&lt;</span><span class="pl-smi">IZatcaShareService</span><span class="pl-c1">&gt;</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">shareRequest</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-smi">ShareInvoiceRequestDto</span> <span class="pl-kos">{</span>
+    <span class="pl-s1">invoiceObject</span> <span class="pl-c1">=</span> <span class="pl-s1">invoice</span><span class="pl-kos">,</span> <span class="pl-c">// your Invoice object</span>
+    <span class="pl-s1">tokens</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-smi">PCSIDInfoDto</span> <span class="pl-kos">{</span>
+        <span class="pl-s1">BinaryToken</span> <span class="pl-c1">=</span> <span class="pl-s1">pcsidResult</span><span class="pl-kos">.</span><span class="pl-s1">BinarySecurityToken</span><span class="pl-kos">,</span>
+        <span class="pl-s1">PCSIDSecret</span> <span class="pl-c1">=</span> <span class="pl-s1">pcsidResult</span><span class="pl-kos">.</span><span class="pl-s1">Secret</span><span class="pl-kos">,</span>
+        <span class="pl-s1">privateKey</span> <span class="pl-c1">=</span> <span class="pl-s1">csrResult</span><span class="pl-kos">.</span><span class="pl-s1">PrivateKey</span>
+    <span class="pl-kos">}</span><span class="pl-kos">,</span>
+    <span class="pl-s1">IsClearance</span> <span class="pl-c1">=</span> <span class="pl-c1">true</span> <span class="pl-c">// or false for reporting</span>
+<span class="pl-kos">}</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">shareResponse</span> <span class="pl-c1">=</span> <span class="pl-k">await</span> <span class="pl-s1">shareService</span><span class="pl-kos">.</span><span class="pl-en">ShareInvoiceWithZatcaAsync</span><span class="pl-kos">(</span><span class="pl-s1">shareRequest</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<h3>QR Code Images (Linux / Docker friendly)</h3>
+<p>QR images are generated with QRCoder's managed <code class="notranslate">PngByteQRCode</code> writer, so they work on<br>
+Linux/Docker without <code class="notranslate">libgdiplus</code> or <code class="notranslate">System.Drawing.EnableUnixSupport</code>.</p>
+<div class="highlight highlight-source-cs"><pre class="notranslate"><span class="pl-c">// base64 encoded PNG</span>
+<span class="pl-k">var</span> <span class="pl-s1">base64Png</span> <span class="pl-c1">=</span> <span class="pl-s1">Qr</span><span class="pl-kos">.</span><span class="pl-en">GetBase64</span><span class="pl-kos">(</span><span class="pl-s1">sellerName</span><span class="pl-kos">,</span> <span class="pl-s1">vatNumber</span><span class="pl-kos">,</span> <span class="pl-s1">receiptDate</span><span class="pl-kos">,</span> <span class="pl-s1">vatAmount</span><span class="pl-kos">,</span> <span class="pl-s1">totalWithVat</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+
+<span class="pl-c">// directly usable in an &lt;img src="..."&gt;</span>
+<span class="pl-k">var</span> <span class="pl-s1">dataUrl</span> <span class="pl-c1">=</span> <span class="pl-s1">Qr</span><span class="pl-kos">.</span><span class="pl-en">GetBase64InUrl</span><span class="pl-kos">(</span><span class="pl-s1">sellerName</span><span class="pl-kos">,</span> <span class="pl-s1">vatNumber</span><span class="pl-kos">,</span> <span class="pl-s1">receiptDate</span><span class="pl-kos">,</span> <span class="pl-s1">vatAmount</span><span class="pl-kos">,</span> <span class="pl-s1">totalWithVat</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+
+<span class="pl-c">// raw bytes / stream (cross-platform)</span>
+<span class="pl-smi">byte</span><span class="pl-kos">[</span><span class="pl-kos">]</span> <span class="pl-s1">pngBytes</span> <span class="pl-c1">=</span> <span class="pl-s1">Qr</span><span class="pl-kos">.</span><span class="pl-en">GetPngBytes</span><span class="pl-kos">(</span><span class="pl-s1">sellerName</span><span class="pl-kos">,</span> <span class="pl-s1">vatNumber</span><span class="pl-kos">,</span> <span class="pl-s1">receiptDate</span><span class="pl-kos">,</span> <span class="pl-s1">vatAmount</span><span class="pl-kos">,</span> <span class="pl-s1">totalWithVat</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">using</span> <span class="pl-smi">Stream</span> <span class="pl-s1">pngStream</span> <span class="pl-c1">=</span> <span class="pl-s1">Qr</span><span class="pl-kos">.</span><span class="pl-en">GetPngStream</span><span class="pl-kos">(</span><span class="pl-s1">sellerName</span><span class="pl-kos">,</span> <span class="pl-s1">vatNumber</span><span class="pl-kos">,</span> <span class="pl-s1">receiptDate</span><span class="pl-kos">,</span> <span class="pl-s1">vatAmount</span><span class="pl-kos">,</span> <span class="pl-s1">totalWithVat</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+
+<span class="pl-c">// or from a signed invoice</span>
+<span class="pl-k">var</span> <span class="pl-s1">qrDataUrl</span> <span class="pl-c1">=</span> <span class="pl-s1">signedInvoice</span><span class="pl-kos">.</span><span class="pl-s1">Base64QrCodeContent</span><span class="pl-kos">.</span><span class="pl-en">GenerateImageDirectOpenInBrowser</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<blockquote>
+<p><code class="notranslate">QrCodeOption.CenterImage</code> and <code class="notranslate">Qr.GetImage</code> (which returns <code class="notranslate">System.Drawing.Bitmap</code>)<br>
+remain Windows-only. On other platforms they throw a clear <code class="notranslate">PlatformNotSupportedException</code>;<br>
+use <code class="notranslate">GetPngBytes</code> / <code class="notranslate">GetPngStream</code> instead.</p>
+</blockquote>
+<h3>Constructing an Invoice</h3>
+<p>You can use the test helper as a template:</p>
+<div class="highlight highlight-source-cs"><pre class="notranslate"><span class="pl-k">using</span> <span class="pl-s1">GeeSuthSoft</span><span class="pl-kos">.</span><span class="pl-s1">KSA</span><span class="pl-kos">.</span><span class="pl-s1">ZATCA</span><span class="pl-kos">.</span><span class="pl-s1">Xml</span><span class="pl-kos">.</span><span class="pl-s1">RootPaths</span><span class="pl-kos">;</span>
+
+<span class="pl-k">var</span> <span class="pl-s1">invoice</span> <span class="pl-c1">=</span> <span class="pl-s1">InvoicesTemplateTest</span><span class="pl-kos">.</span><span class="pl-en">GetSimpleInvoice</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-c">// Or construct manually:</span>
+<span class="pl-c">// var invoice = new Invoice { ... };</span></pre></div>
+<hr>
+<h3>Result of ZATCA app :</h3>
+<p><a target="_blank" rel="noopener noreferrer nofollow" href="https://user-images.githubusercontent.com/10328974/159871332-c874d078-9cc2-47a9-9d10-08831702fefe.png"><img src="https://user-images.githubusercontent.com/10328974/159871332-c874d078-9cc2-47a9-9d10-08831702fefe.png" alt="image" style="max-width: 100%;"></a></p>
+<hr>
+<h2>Test &amp; Web API Example Projects</h2>
+<h3>1. Unit &amp; Integration Tests (<code class="notranslate">GeeSuthSoft.KSA.ZATCA.XunitTest</code>)</h3>
+<p>This project contains comprehensive unit and integration tests for the ZATCA library using <a href="https://xunit.net/" rel="nofollow">xUnit</a>. It demonstrates how to use the library’s services in real scenarios, including onboarding, signing, compliance, and sharing invoices.</p>
+<p><strong>How to Run the Tests</strong></p>
+<ul>
+<li><strong>Via Visual Studio</strong>: Right-click the test project and select "Run Tests".</li>
+<li><strong>Via CLI</strong>:
+<div class="highlight highlight-source-shell"><pre class="notranslate">dotnet <span class="pl-c1">test</span> Test/GeeSuthSoft.KSA.ZATCA.XunitTest/GeeSuthSoft.KSA.ZATCA.XunitTest.csproj</pre></div>
+</li>
+</ul>
+<p><strong>What’s Covered</strong></p>
+<ul>
+<li>Onboarding: Generating CSR, obtaining CSID and PCSID.</li>
+<li>Invoice Signing: Creating signed invoices.</li>
+<li>Compliance: Checking invoice compliance with ZATCA.</li>
+<li>Sharing: Sending invoices to ZATCA.</li>
+<li>Helpers: Test data and service provider setup.</li>
+</ul>
+<p><strong>Example Test (Compliance)</strong></p>
+<div class="highlight highlight-source-cs"><pre class="notranslate"><span class="pl-kos">[</span><span class="pl-c1">Fact</span><span class="pl-kos">]</span>
+<span class="pl-k">public</span> <span class="pl-k">async</span> <span class="pl-smi">Task</span> <span class="pl-en">ComplianceCheckTest</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+<span class="pl-kos">{</span>
+    <span class="pl-k">var</span> <span class="pl-s1">csrDto</span> <span class="pl-c1">=</span> <span class="pl-s1">CompanyTemplateTest</span><span class="pl-kos">.</span><span class="pl-en">CrsCompanyInfo</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+    <span class="pl-k">var</span> <span class="pl-s1">csrResult</span> <span class="pl-c1">=</span> <span class="pl-s1">_zatcaOnboardingService</span><span class="pl-kos">.</span><span class="pl-en">GenerateCsr</span><span class="pl-kos">(</span><span class="pl-s1">csrDto</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+    <span class="pl-k">var</span> <span class="pl-s1">csidResult</span> <span class="pl-c1">=</span> <span class="pl-k">await</span> <span class="pl-s1">_zatcaOnboardingService</span><span class="pl-kos">.</span><span class="pl-en">GetCSIDAsync</span><span class="pl-kos">(</span><span class="pl-s1">csrResult</span><span class="pl-kos">.</span><span class="pl-s1">Csr</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+    <span class="pl-k">var</span> <span class="pl-s1">pcsidRequest</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-smi">PCSIDRequestDto</span> <span class="pl-kos">{</span>
+        <span class="pl-s1">CsidComplianceRequestId</span> <span class="pl-c1">=</span> <span class="pl-s1">csidResult</span><span class="pl-kos">.</span><span class="pl-s1">RequestID</span><span class="pl-kos">,</span>
+        <span class="pl-s1">CsidBinarySecurityToken</span> <span class="pl-c1">=</span> <span class="pl-s1">csidResult</span><span class="pl-kos">.</span><span class="pl-s1">BinarySecurityToken</span><span class="pl-kos">,</span>
+        <span class="pl-s1">CsidSecret</span> <span class="pl-c1">=</span> <span class="pl-s1">csidResult</span><span class="pl-kos">.</span><span class="pl-s1">Secret</span>
+    <span class="pl-kos">}</span><span class="pl-kos">;</span>
+    <span class="pl-k">var</span> <span class="pl-s1">pcsidResult</span> <span class="pl-c1">=</span> <span class="pl-k">await</span> <span class="pl-s1">_zatcaOnboardingService</span><span class="pl-kos">.</span><span class="pl-en">GetPCSIDAsync</span><span class="pl-kos">(</span><span class="pl-s1">pcsidRequest</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+    <span class="pl-k">var</span> <span class="pl-s1">invoice</span> <span class="pl-c1">=</span> <span class="pl-s1">InvoicesTemplateTest</span><span class="pl-kos">.</span><span class="pl-en">GetSimpleInvoice</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+    <span class="pl-k">var</span> <span class="pl-s1">signRequest</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-smi">SignedInvoiceRequestDto</span> <span class="pl-kos">{</span>
+        <span class="pl-s1">Invoice</span> <span class="pl-c1">=</span> <span class="pl-s1">invoice</span><span class="pl-kos">,</span>
+        <span class="pl-s1">Secret</span> <span class="pl-c1">=</span> <span class="pl-s1">csrResult</span><span class="pl-kos">.</span><span class="pl-s1">PrivateKey</span><span class="pl-kos">,</span>
+        <span class="pl-s1">BinaryToken</span> <span class="pl-c1">=</span> <span class="pl-s1">pcsidResult</span><span class="pl-kos">.</span><span class="pl-s1">BinarySecurityToken</span>
+    <span class="pl-kos">}</span><span class="pl-kos">;</span>
+    <span class="pl-k">var</span> <span class="pl-s1">signed</span> <span class="pl-c1">=</span> <span class="pl-s1">_zatcaSignInvoiceService</span><span class="pl-kos">.</span><span class="pl-en">GetSignedInvoice</span><span class="pl-kos">(</span><span class="pl-s1">signRequest</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+    <span class="pl-k">var</span> <span class="pl-s1">result</span> <span class="pl-c1">=</span> <span class="pl-k">await</span> <span class="pl-s1">_zatcaInvoiceService</span><span class="pl-kos">.</span><span class="pl-en">ComplianceCheck</span><span class="pl-kos">(</span>
+        <span class="pl-s1">csidResult</span><span class="pl-kos">.</span><span class="pl-s1">BinarySecurityToken</span><span class="pl-kos">,</span>
+        <span class="pl-s1">csidResult</span><span class="pl-kos">.</span><span class="pl-s1">Secret</span><span class="pl-kos">,</span>
+        <span class="pl-s1">signed</span><span class="pl-kos">.</span><span class="pl-s1">RequestApi</span>
+    <span class="pl-kos">)</span><span class="pl-kos">;</span>
+    <span class="pl-s1">Assert</span><span class="pl-kos">.</span><span class="pl-en">NotNull</span><span class="pl-kos">(</span><span class="pl-s1">result</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p><strong>How to Add Your Own Tests</strong></p>
+<ul>
+<li>Add new test classes or methods in the <code class="notranslate">Test/GeeSuthSoft.KSA.ZATCA.XunitTest</code> folder.</li>
+<li>Use the provided helpers in <code class="notranslate">ConstValue</code> and <code class="notranslate">Shared</code> for test data and DI setup.</li>
+</ul>
+<hr>
+<h3>2. Web API Test Project (<code class="notranslate">GeeSuthSoft.KSA.ZATCA.WebApiTest</code>)</h3>
+<p>This is a minimal ASP.NET Core Web API project for <strong>manual and integration testing</strong> of the ZATCA library via HTTP endpoints. It demonstrates how to expose the library’s services as RESTful APIs.</p>
+<p><strong>How to Run</strong></p>
+<ul>
+<li><strong>Via Visual Studio</strong>: Set as startup project and run.</li>
+<li><strong>Via CLI</strong>:
+<div class="highlight highlight-source-shell"><pre class="notranslate">dotnet run --project Test/GeeSuthSoft.KSA.ZATCA.WebApiTest/GeeSuthSoft.KSA.ZATCA.WebApiTest.csproj</pre></div>
+</li>
+<li><strong>Via Docker</strong>:
+<div class="highlight highlight-source-shell"><pre class="notranslate">docker build -t zatca-webapi -f Test/GeeSuthSoft.KSA.ZATCA.WebApiTest/Dockerfile <span class="pl-c1">.</span>
+docker run -p 8080:8080 zatca-webapi</pre></div>
+</li>
+</ul>
+<p><strong>Endpoints</strong></p>
+<ul>
+<li>Onboarding: <code class="notranslate">/zatca-onboarding/Generate-Csr</code>, <code class="notranslate">/zatca-onboarding/Get-CSID/{crs}</code>, <code class="notranslate">/zatca-onboarding/Get-PCSID</code></li>
+<li>Invoice Sharing: <code class="notranslate">/zatca-simple/share-json</code>, <code class="notranslate">/zatca-simple/share-xml</code></li>
+<li>Swagger UI: Available for easy testing and exploration.</li>
+</ul>
+<p><strong>Example: Sharing an Invoice</strong></p>
+<div class="highlight highlight-source-httpspec"><pre class="notranslate"><span class="pl-k">POST</span><span class="pl-c1"> /zatca-simple/share-json</span>
+<span class="pl-s"><span class="pl-v">Content-Type:</span> application/json</span>
+
+{
+  <span class="pl-ent">"invoiceObject"</span>: { <span class="pl-ii">/* ...Invoice fields... */ </span>},
+  <span class="pl-ent">"tokens"</span>: {
+    <span class="pl-ent">"BinaryToken"</span>: <span class="pl-s"><span class="pl-pds">"</span>...<span class="pl-pds">"</span></span>,
+    <span class="pl-ent">"PCSIDSecret"</span>: <span class="pl-s"><span class="pl-pds">"</span>...<span class="pl-pds">"</span></span>,
+    <span class="pl-ent">"privateKey"</span>: <span class="pl-s"><span class="pl-pds">"</span>...<span class="pl-pds">"</span></span>
+  },
+  <span class="pl-ent">"IsClearance"</span>: <span class="pl-c1">true</span>
+}</pre></div>
+<p><strong>Configuration</strong></p>
+<ul>
+<li>App settings: <code class="notranslate">appsettings.json</code> and <code class="notranslate">appsettings.Development.json</code></li>
+<li>Logging and allowed hosts are pre-configured for local development.</li>
+</ul>
+<p><strong>Customization</strong></p>
+<ul>
+<li>Add or modify endpoints in <code class="notranslate">ApiEndpoint.cs</code>.</li>
+<li>Use the provided DI setup in <code class="notranslate">Program.cs</code> to inject and test your own services.</li>
+</ul>
+<hr>
+<p><strong>Tip:</strong> Use the test project as a reference for writing your own tests, and the Web API project as a template for integrating ZATCA features into your own web applications.</p></article>
+<footer><a href="https://github.com/ZiadtahaM/GeeSuthSoft.KSA.ZATCA">View on GitHub</a></footer>
+</main></body></html>
